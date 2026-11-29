@@ -13,3 +13,5 @@ Inputs are held in memory and cleared on reload. The shared CoolCode visit count
 ## Expand or customize
 
 Review the CRA links and update the official annual limits in `web/model.mjs` when a new year is published. The year selector is generated from that list. Run `node --test tests/*.test.mjs`, `python3 -m unittest discover -s tests -v` and `python3 scripts/build.py`. Serve `dist/` with `python3 -m http.server 8000 --directory dist`. GitHub Pages publishes builds from `main` with GitHub Actions as its source.
+
+The offline build publishes the worked example at `/tfsaroom/tfsa-withdrawal-next-year/`, with the calculation visible in the initial HTML and editable in the browser.

@@ -114,3 +114,10 @@ get("download").addEventListener("click", () => {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
 render();
+if (document.body.dataset.workedExample) {
+  yearSelect.value = "2026";
+  get("basis").value = "opening";
+  get("opening").value = "7000";
+  values.set(2026, { contributions: "2000", withdrawals: "1000" });
+  render();
+}

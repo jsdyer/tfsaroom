@@ -1,16 +1,20 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "tfsaroom",
+  "title": "TFSA Room",
+  "description": "Estimate Canadian TFSA contribution room and track your deposits and withdrawals privately.",
+  "category": "money",
+  "tags": [
+    "TFSA",
+    "Canada",
+    "contribution room"
+  ],
+  "icon": "wallet",
+  "url": "/tfsaroom/",
+  "source": "https://github.com/jsdyer/tfsaroom",
   "hosting": "project",
   "access": "browser",
   "data_info": {
     "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
+    "detail": "CRA annual limits and your own figures are combined on this device."
   }
 }

@@ -1,40 +1,116 @@
-import { cleanLines } from './model.mjs';
-const input = document.querySelector('#input');
-const output = document.querySelector('#output');
-const status = document.querySelector('#status');
-const copy = document.querySelector('#copy');
-function update() {
-  const result = cleanLines(input.value);
-  output.value = result.text;
-  status.textContent = result.count
-    ? `${result.count} unique ${result.count === 1 ? 'line' : 'lines'}. ${result.removed} ${result.removed === 1 ? 'duplicate' : 'duplicates'} removed.`
-    : 'Paste one item per line or restore the example.';
-  copy.disabled = result.count === 0;
-}
-input.addEventListener('input', update);
-document.querySelector('#sample').addEventListener('click', () => {
-  input.value = input.defaultValue;
-  update();
-});
-document.querySelector('#clear').addEventListener('click', () => {
-  input.value = '';
-  update();
-  input.focus();
-});
-if (navigator.clipboard && window.isSecureContext) {
-  copy.hidden = false;
-  copy.disabled = true;
-  copy.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(output.value);
-      status.textContent = 'Result copied.';
-    } catch {
-      output.focus();
-      output.select();
-      status.textContent = 'Copy was unavailable. The result is selected so you can copy it manually.';
-    }
+import { calculateRoom, limits, toCents } from "./model.mjs";
+
+const get = id => document.getElementById(id);
+const form = get("calculator");
+const ledger = get("ledger");
+const yearSelect = get("year");
+const values = new Map();
+const money = new Intl.NumberFormat("en-CA", { style: "currency", currency: "CAD" });
+const format = cents => money.format(cents / 100);
+const columns = ["Year", "Carry-in CAD", "Annual limit CAD", "Withdrawal add-back CAD", "Contributions CAD", "Withdrawals CAD", "Estimated remaining CAD"];
+let displayedYears = "";
+let current;
+
+for (const year of Object.keys(limits).reverse()) yearSelect.add(new Option(year, year));
+yearSelect.value = String(Math.min(new Date().getFullYear(), Number(yearSelect.options[0].value)));
+
+function makeField(year, field, type, defaultValue, label) {
+  const input = document.createElement("input");
+  input.type = type;
+  input.setAttribute("aria-label", `${year} ${label}`);
+  if (type === "checkbox") input.checked = defaultValue;
+  else { input.inputMode = "decimal"; input.value = defaultValue; input.placeholder = "0.00"; }
+  input.addEventListener("input", () => {
+    const row = values.get(year) ?? {};
+    row[field] = type === "checkbox" ? input.checked : input.value;
+    values.set(year, row);
   });
+  return input;
 }
-if (input.value) update();
-// Namespace future preference storage as coolcode:<tool-id>:<key>.
-// Do not persist pasted text or uploads by default.
+
+function showRows(years, openingMode) {
+  const signature = `${openingMode}:${years.join(",")}`;
+  if (signature === displayedYears) return;
+  displayedYears = signature;
+  ledger.replaceChildren();
+  for (const year of years) {
+    const y = ledger.insertRow();
+    const label = document.createElement("th");
+    label.scope = "row";
+    label.textContent = year;
+    y.append(label);
+    const row = values.get(year) ?? {};
+    const resident = makeField(year, "resident", "checkbox", row.resident ?? true, "resident during year");
+    resident.disabled = openingMode;
+    y.insertCell().append(resident);
+    y.insertCell().append(makeField(year, "contributions", "text", row.contributions ?? "", "contributions in Canadian dollars"));
+    y.insertCell().append(makeField(year, "withdrawals", "text", row.withdrawals ?? "", "withdrawals in Canadian dollars"));
+    y.insertCell().id = `room-${year}`;
+  }
+}
+
+function render() {
+  const year = Number(yearSelect.value);
+  const birthYear = get("birth").valueAsNumber;
+  const firstResidentYear = get("residence").valueAsNumber;
+  const openingMode = get("basis").value === "opening";
+  get("opening-field").hidden = !openingMode;
+  current = null;
+  get("download").disabled = true;
+  try {
+    if (!get("birth").validity.valid || !get("residence").validity.valid) throw new Error("Enter both years between 1900 and 2027.");
+    const start = Math.max(2009, birthYear + 18, firstResidentYear);
+    const years = Array.from({ length: Math.max(0, year - (openingMode ? year : start) + 1) }, (_, i) => year - i);
+    showRows(years, openingMode);
+    const rows = new Map(years.map(y => {
+      const row = values.get(y) ?? {};
+      return [y, { resident: row.resident ?? true, contributions: toCents(row.contributions || "0"), withdrawals: toCents(row.withdrawals || "0") }];
+    }));
+    const planned = toCents(get("planned").value || "0");
+    current = calculateRoom({ birthYear, year, firstResidentYear, rows, residentNow: get("resident-now").checked, planned,
+      opening: openingMode ? toCents(get("opening").value || "0") : null });
+    for (const row of current.ledger) get(`room-${row.year}`).textContent = format(row.room);
+    const title = document.createElement("strong");
+    title.textContent = current.eligible ? `${format(Math.max(0, current.room))} estimated available in ${year}` : `No eligible contribution under the entered age or residency details`;
+    const note = document.createElement("p");
+    note.textContent = current.excess
+      ? "At least one year ends with excess contributions. Reconcile the transaction dates before relying on the estimate or next-year add-back."
+      : `${format(current.nextAddBack)} in entered withdrawals would be added back on January 1, ${year + 1}, subject to CRA rules.`;
+    get("summary").replaceChildren(title, note);
+    if (planned && current.eligible) {
+      const plan = document.createElement("p");
+      plan.textContent = current.afterPlanned < 0
+        ? `That deposit would put you ${format(-current.afterPlanned)} over the calculated room.`
+        : `Estimated room after the planned deposit: ${format(current.afterPlanned)}.`;
+      get("summary").append(plan);
+    }
+    get("download").disabled = !current.ledger.length;
+    get("status").textContent = "";
+  } catch (error) {
+    for (const cell of ledger.querySelectorAll("td[id]")) cell.textContent = "";
+    get("status").textContent = error.message;
+    get("summary").textContent = "Correct the entries to calculate your estimate.";
+  }
+}
+
+form.addEventListener("submit", event => event.preventDefault());
+form.addEventListener("input", render);
+get("reset").addEventListener("click", () => {
+  form.reset();
+  yearSelect.value = String(Math.min(new Date().getFullYear(), Number(yearSelect.options[0].value)));
+  values.clear();
+  displayedYears = "";
+  render();
+});
+get("download").addEventListener("click", () => {
+  if (!current) return;
+  const dollars = cents => cents === null ? "" : (cents / 100).toFixed(2);
+  const lines = current.ledger.map(row => [row.year, ...[row.carry, row.annual, row.addBack, row.contributions, row.withdrawals, row.room].map(dollars)].join(","));
+  const url = URL.createObjectURL(new Blob([[columns.join(","), ...lines].join("\n")], { type: "text/csv" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "tfsa-room.csv";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+render();

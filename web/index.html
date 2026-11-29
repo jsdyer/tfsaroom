@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="{{DESCRIPTION}}">
-  <title>{{TITLE}} · CoolCode</title>
+  <title>TFSA Contribution Room Calculator by Year · CoolCode</title>
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.mjs"></script>
   {{VISIT_COUNTER}}
@@ -16,24 +16,39 @@
     <h1>{{TITLE}}</h1>
     <p class="intro">{{DESCRIPTION}}</p>
     {{COMMITMENTS}}
-    <section aria-labelledby="example-title">
-      <h2 id="example-title">Remove duplicate lines</h2>
-      <p>Edit the city names or paste your own list, one item per line. The first copy of each line keeps its place.</p>
-      <p id="status" role="status" aria-live="polite">3 unique lines. 1 duplicate removed.</p>
-      <div class="panels">
-        <div><label for="input">Original lines</label><textarea id="input" rows="5" maxlength="100000" spellcheck="false" placeholder="Paste one item per line">Halifax
-Langley
-Halifax
-Vancouver</textarea></div>
-        <div><label for="output">Cleaned lines</label><textarea id="output" rows="5" readonly spellcheck="false">Halifax
-Langley
-Vancouver</textarea></div>
-      </div>
-      <div class="actions"><button id="sample" type="button">Restore example</button><button id="clear" type="button">Clear</button><button id="copy" type="button" hidden>Copy result</button></div>
-      <noscript><p>This tool needs JavaScript to process your text. The source is available above.</p></noscript>
+    <section aria-labelledby="setup-title">
+      <h2 id="setup-title">Estimate your room</h2>
+      <p>Start with the annual limits, then enter your combined contributions and withdrawals across all your TFSAs.</p>
+      <form id="calculator">
+        <div class="panels">
+          <div><label for="birth">Birth year</label><input id="birth" type="number" min="1900" max="2027" step="1" value="1985" required></div>
+          <div><label for="year">Calculation year</label><select id="year"></select></div>
+          <div><label for="residence">First Canadian tax-resident year</label><input id="residence" type="number" min="1900" max="2027" step="1" value="1985" required></div>
+          <div><label for="basis">Starting point</label><select id="basis"><option value="history">Reconstruct annual history</option><option value="opening">Use known January 1 room</option></select></div>
+          <div id="opening-field" hidden><label for="opening">January 1 room (CAD)</label><input id="opening" inputmode="decimal" value="0"></div>
+          <div><label for="planned">Optional planned deposit (CAD)</label><input id="planned" inputmode="decimal" value="0"></div>
+        </div>
+        <label class="inline"><input id="resident-now" type="checkbox" checked>I’m a Canadian tax resident when making the planned contribution</label>
+        <h3>Annual ledger</h3>
+        <p>Leave unused rows blank. Uncheck years you spent entirely as a non-resident. Use statement totals and omit qualifying direct transfers.</p>
+        <div class="table-scroll"><table>
+          <thead><tr><th scope="col">Year</th><th scope="col">Resident during year</th><th scope="col">Contributed (CAD)</th><th scope="col">Withdrew (CAD)</th><th scope="col">Room after contributions</th></tr></thead>
+          <tbody id="ledger"></tbody>
+        </table></div>
+      </form>
+      <p id="status" role="status"></p>
+      <div id="summary" aria-live="polite">Enter your figures to estimate available room.</div>
+      <div class="actions"><button type="button" id="reset">Reset figures</button><button type="button" id="download">Download ledger CSV</button></div>
+      <noscript><p>The calculator needs JavaScript. The CRA instructions below explain the calculation.</p></noscript>
     </section>
     <!-- common-use-links -->
-    <aside aria-label="Privacy"><strong>Stays on your device.</strong> The browser processes your text in this tab. Reloading clears it.</aside>
+    <aside aria-label="Privacy"><strong>Your figures stay in this tab.</strong> The calculator uses no CRA or bank login. Reloading clears your entries.</aside>
+    <section aria-labelledby="rules">
+      <h2 id="rules">How the estimate works</h2>
+      <p>Start with unused room, add the eligible annual limit and eligible withdrawals from the prior year, then subtract contributions made this year. Use your financial institution records to verify the estimate before a deposit. CRA account figures can lag.</p>
+      <p>If you had an excess contribution, a non-resident contribution or a special distribution, use CRA’s guidance to reconcile the amount. Annual totals cannot resolve the timing of these transactions.</p>
+      <ul><li><a href="https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/tax-free-savings-account/contributing/calculate-room.html">CRA contribution room calculation</a></li><li><a href="https://www.canada.ca/en/revenue-agency/services/tax/individuals/frequently-asked-questions-individuals/adjustment-personal-income-tax-benefit-amounts.html">CRA 2027 indexation table</a></li></ul>
+    </section>
   </main>
   <footer>Part of <a href="https://coolcode.ca/">the CoolCode collection</a>. {{ISSUE_LINK}}</footer>
 </body>

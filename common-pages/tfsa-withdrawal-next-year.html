@@ -13,15 +13,18 @@
   <a class="skip" href="#main">Skip to content</a>
   <header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Calculator source &amp; instructions ↗</a></header>
   <main id="main">
-    <h1>{{TITLE}}</h1>
+    <div class="saving"><span>Canadian contributions · CAD</span><h1>{{TITLE}}</h1>
     <p class="intro">{{DESCRIPTION}}</p>
     {{COMMITMENTS}}
+    </div>
     <p>Suppose you begin 2026 with <strong>$7,000</strong> in eligible room and make a <strong>$2,000 contribution</strong> and an eligible <strong>$1,000 withdrawal</strong>. Your available room for the rest of 2026 is <strong>$5,000</strong>. On January 1, 2027, the $1,000 withdrawal is added back. With the CRA’s $7,500 annual amount in this example, that brings your starting room to <strong>$13,500</strong> before any 2027 contributions.</p><p>The example assumes you are eligible for the annual amount and the full withdrawal is eligible for the add-back. Use the calculator below to change the amounts.</p><p>Related: <a href="/bankrates/">compare published Canadian interest rates</a> or <a href="/benefitcalendar/">find federal benefit payment dates</a>.</p>
     <p><a href="../">Open the blank calculator</a></p>
     <section aria-labelledby="setup-title">
-      <h2 id="setup-title">Estimate your room</h2>
-      <p>Start with the annual limits, then enter your combined contributions and withdrawals across all your TFSAs.</p>
       <form id="calculator">
+        <div class="workspace">
+        <div class="setup">
+          <h2 id="setup-title">Estimate your room</h2>
+          <p>Check the starting years, then enter totals across all your TFSAs below.</p>
         <div class="panels">
           <div><label for="birth">Birth year</label><input id="birth" type="number" min="1900" max="2027" step="1" value="1985" required></div>
           <div><label for="year">Calculation year</label><select id="year"></select></div>
@@ -31,16 +34,26 @@
           <div><label for="planned">Optional planned deposit (CAD)</label><input id="planned" inputmode="decimal" value="0"></div>
         </div>
         <label class="inline"><input id="resident-now" type="checkbox" checked>I’m a Canadian tax resident when making the planned contribution</label>
-        <h3>Annual ledger</h3>
+        </div>
+        <div class="balance">
+          <h3 id="statement">Current estimate</h3>
+          <dl id="breakdown"></dl>
+      <p id="status" role="status"></p>
+      <div id="summary" aria-live="polite">Enter your figures to estimate available room.</div>
+      <div class="actions"><button type="button" id="reset">Reset figures</button><button type="button" id="download">Download ledger CSV</button></div>
+          <a href="#rules">How the estimate works ↓</a>
+        </div></div>
+        <div class="ledger-head">
+          <h3 id="annual">Annual ledger</h3>
+          <label for="find">Go to year</label>
+          <select id="find"><option value="">Choose a year</option></select>
+        </div>
         <p>Leave unused rows blank. Uncheck years you spent entirely as a non-resident. Use statement totals and omit qualifying direct transfers.</p>
         <div class="table-scroll"><table>
           <thead><tr><th scope="col">Year</th><th scope="col">Resident during year</th><th scope="col">Contributed (CAD)</th><th scope="col">Withdrew (CAD)</th><th scope="col">Room after contributions</th></tr></thead>
           <tbody id="ledger"></tbody>
         </table></div>
       </form>
-      <p id="status" role="status"></p>
-      <div id="summary" aria-live="polite">Enter your figures to estimate available room.</div>
-      <div class="actions"><button type="button" id="reset">Reset figures</button><button type="button" id="download">Download ledger CSV</button></div>
       <noscript><p>The calculator needs JavaScript. The CRA instructions below explain the calculation.</p></noscript>
     </section>
     <!-- common-use-links -->

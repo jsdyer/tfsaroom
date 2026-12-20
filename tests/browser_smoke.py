@@ -42,13 +42,21 @@ def exercise(page):
     page.get_by_label("2026 withdrawals in Canadian dollars").fill("500")
     assert "$108,000.00" in page.locator("#summary").inner_text()
     assert "$500.00" in page.locator("#summary").inner_text()
+    page.select_option("#find", "2022")
+    assert page.get_by_label("2022 contributions in Canadian dollars").evaluate("(el)=>document.activeElement===el")
+    assert "-$1,000.00" in page.inner_text("#breakdown")
     page.select_option("#basis", "opening")
+    assert page.locator("#find").is_disabled()
+    assert "Annual limit" not in page.inner_text("#breakdown")
     page.fill("#opening", "2100")
     page.fill("#planned", "1200")
     assert "$100.00 over" in page.locator("#summary").inner_text()
     with page.expect_download() as download:
         page.click("#download")
     assert download.value.suggested_filename == "tfsa-room.csv"
+    page.click("#reset")
+    assert page.input_value("#basis") == "history"
+    assert page.input_value("#planned") == "0"
 
 
 if __name__ == "__main__":

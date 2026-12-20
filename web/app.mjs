@@ -33,7 +33,10 @@ function showRows(years, openingMode) {
   if (signature === displayedYears) return;
   displayedYears = signature;
   ledger.replaceChildren();
+  get("find").replaceChildren(new Option("Choose a year", ""));
+  get("find").disabled = years.length < 2;
   for (const year of years) {
+    get("find").add(new Option(year, year));
     const y = ledger.insertRow();
     const label = document.createElement("th");
     label.scope = "row";
@@ -46,6 +49,34 @@ function showRows(years, openingMode) {
     y.insertCell().append(makeField(year, "contributions", "text", row.contributions ?? "", "contributions in Canadian dollars"));
     y.insertCell().append(makeField(year, "withdrawals", "text", row.withdrawals ?? "", "withdrawals in Canadian dollars"));
     y.insertCell().id = `room-${year}`;
+    ["Resident", "Contributed", "Withdrew", "Room after contributions"].forEach((name, i) => {
+      y.cells[i + 1].dataset.label = name;
+    });
+  }
+}
+
+get("find").addEventListener("change", event => {
+  const cell = get("room-" + event.target.value);
+  if (!cell) return;
+  cell.parentElement.querySelector('input[type="text"]').focus({preventScroll:true});
+  cell.parentElement.scrollIntoView({block:"center"});
+  event.target.value = "";
+});
+
+function statement(entry) {
+  if (!entry) return;
+  get("statement").textContent = entry.year + " · Room calculation";
+  const parts = entry.annual === null
+    ? [["January 1 room", entry.carry]]
+    : [["Carry-in", entry.carry], ["Annual limit applied", entry.annual],
+       ["Withdrawal add-back", entry.addBack]];
+  parts.push(["Contributions", -entry.contributions || 0]);
+  for (const [title, amount] of parts) {
+    const term = document.createElement("dt");
+    const value = document.createElement("dd");
+    term.textContent = title;
+    value.textContent = format(amount);
+    get("breakdown").append(term, value);
   }
 }
 
@@ -56,6 +87,8 @@ function render() {
   const openingMode = get("basis").value === "opening";
   get("opening-field").hidden = !openingMode;
   current = null;
+  get("breakdown").replaceChildren();
+  get("statement").textContent = "Current estimate";
   get("download").disabled = true;
   try {
     if (!get("birth").validity.valid || !get("residence").validity.valid) throw new Error("Enter both years between 1900 and 2027.");
@@ -70,6 +103,7 @@ function render() {
     current = calculateRoom({ birthYear, year, firstResidentYear, rows, residentNow: get("resident-now").checked, planned,
       opening: openingMode ? toCents(get("opening").value || "0") : null });
     for (const row of current.ledger) get(`room-${row.year}`).textContent = format(row.room);
+    if (current.eligible) statement(current.ledger.at(-1));
     const title = document.createElement("strong");
     title.textContent = current.eligible ? `${format(Math.max(0, current.room))} estimated available in ${year}` : `No eligible contribution under the entered age or residency details`;
     const note = document.createElement("p");
@@ -94,9 +128,11 @@ function render() {
 }
 
 form.addEventListener("submit", event => event.preventDefault());
-form.addEventListener("input", render);
+form.addEventListener("input", event => {
+  if (event.target.id !== "find") render();
+});
 get("reset").addEventListener("click", () => {
-  form.reset();
+  HTMLFormElement.prototype.reset.call(form);
   yearSelect.value = String(Math.min(new Date().getFullYear(), Number(yearSelect.options[0].value)));
   values.clear();
   displayedYears = "";

@@ -115,3 +115,11 @@ tbody td input[type=text]{text-align:right}
 }
 @media(prefers-color-scheme:dark){:root {--paper:#101f1c;--surface:#1c312c;--ink:#effbf5;--muted:#bcd4ca;--line:#527467}}
 @media print{#calculator{display:block}.workspace{display:block}.ledger-head :is(select,label),.setup,.saving{display:none}.balance,#summary strong,.balance h3,.balance #status{color:black;background:white}}
+
+.check-link { display:inline-block; margin:.55rem 0 0; padding:.7rem .95rem; border-radius:.55rem; background:#143e37; color:#f6fff9; font-size:.94rem; font-weight:680; text-decoration:none; }
+.check-link:is(:hover,:focus){text-decoration:underline}
+#annual-import {background:var(--surface);border:1px solid var(--line);border-radius:.8rem;padding:1rem}
+#annual-import p {font-size:.94rem}
+#annual-import input {background:var(--surface)}
+#annual-import #discard-import {background:var(--surface);color:var(--ink)}
+@media print {#annual-import{display:none}}

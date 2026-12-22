@@ -157,3 +157,65 @@ if (document.body.dataset.workedExample) {
   values.set(2026, { contributions: "2000", withdrawals: "1000" });
   render();
 }
+
+// Import is opt-in. Never combine statement totals with matching CRA entries.
+// Editing any annual field cancels a pending replacement to keep previews exact.
+if (get("annual-import")) {
+  const fileInput = get("totals-file");
+  const preview = get("preview");
+  let pending = null;
+  let version = 0;
+  function clearPreview(message = "") {
+    version++;
+    pending = null;
+    fileInput.value = "";
+    get("apply").hidden = get("discard-import").hidden = true;
+    preview.textContent = message;
+  }
+  function reveal() {
+    if (location.hash === "#annual-import") get("annual-import").open = true;
+  }
+  reveal();
+  window.addEventListener("hashchange", reveal);
+  form.addEventListener("input", event => {
+    if (event.target !== fileInput) clearPreview();
+  });
+  get("reset").addEventListener("click", () => clearPreview());
+  get("discard-import").onclick = () => clearPreview("No amounts changed.");
+  fileInput.onchange = async () => {
+    const file = fileInput.files[0];
+    clearPreview();
+    const ticket = version;
+    if (!file) return;
+    try {
+      if (file.size > 512) throw Error("Choose the small one-year totals CSV, not a transaction list.");
+      const { readAnnual } = await import("./records.mjs");
+      const next = readAnnual(await file.text());
+      if (ticket !== version) return;
+      if (!get("room-" + next.year) || !current) {
+        throw Error("Check the ledger inputs. Make " + next.year + " visible before selecting this file again.");
+      }
+      const old = current.ledger.find(row => row.year === next.year);
+      preview.textContent = next.year + " · Contributions will change from " + format(old.contributions) +
+        " to " + format(next.contributions) + " and withdrawals from " + format(old.withdrawals) +
+        " to " + format(next.withdrawals) + ". Verify the source and year before replacing both amounts.";
+      pending = next;
+      get("apply").textContent = "Replace " + next.year + " amounts";
+      get("apply").hidden = get("discard-import").hidden = false;
+    } catch (e) {
+      if (ticket === version) clearPreview(e.message);
+    }
+  };
+  get("apply").onclick = () => {
+    if (!pending) return;
+    const { year, contributions, withdrawals } = pending;
+    const row = values.get(year) ?? {};
+    values.set(year, { ...row, contributions: (contributions / 100).toFixed(2), withdrawals: (withdrawals / 100).toFixed(2) });
+    displayedYears = "";
+    render();
+    clearPreview("Updated " + year + " with the statement amounts. Other years are unchanged.");
+    const cell = get("room-" + year);
+    cell.parentElement.querySelector('input[type="text"]').focus({ preventScroll:true });
+    cell.scrollIntoView({block:"center"});
+  };
+}

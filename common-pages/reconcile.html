@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="{{DESCRIPTION}}">
+  <meta name="referrer" content="no-referrer">
+  <title>{{TITLE}} · TFSA Room</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="../reconcile.css">
+  <script type="module" src="../reconcile.mjs"></script>
+  {{VISIT_COUNTER}}
+</head>
+<body data-tool-id="{{TOOL_ID}}">
+  <a class="skip" href="#main">Skip to content</a>
+  <header><a href="../">← TFSA Room</a><a href="#how">CRA reporting dates &amp; sources</a></header>
+  <main id="main">
+    <div class="mast">
+      <span>TFSA Room &nbsp; / &nbsp; Statement check</span>
+      <h1>Why don’t my TFSA records match?</h1>
+      <p>Compare each statement with your CRA transaction summary. See which deposits and withdrawals explain the difference.</p>
+      {{COMMITMENTS}}
+    </div>
+    <noscript><p>Enable JavaScript to match your entries in this browser. The worked example and CRA source links below are available without it.</p></noscript>
+    <div class="mode no-print">
+      <div>
+        <b id="mode-text">Fictional example · 2025</b>
+        <p id="mode-help">Two institutions, two identical deposits. Find the one missing from the CRA summary.</p>
+      </div>
+      <div class="tools">
+        <button type="button" id="start">Use my records</button>
+        <button type="button" id="amend" class="outline">Show corrected CRA entry</button>
+        <button type="button" id="example" class="outline" hidden>Back to example</button>
+        <button type="button" id="clear" class="outline" hidden>Clear all</button>
+      </div>
+    </div>
+    <dialog id="discard">
+      <h2>Clear this worksheet?</h2>
+      <p>All dates, nicknames, amounts and unsubmitted edits will be cleared from this page. Your downloaded files will stay on your device.</p>
+      <form method="dialog" class="tools"><button value="cancel" class="outline" autofocus>Keep records</button><button value="clear">Clear records</button></form>
+    </dialog>
+
+    <div class="workspace-check" hidden id="worksheet">
+      <section id="controls" hidden aria-labelledby="period-title">
+        <h2 id="period-title">Your comparison</h2>
+        <p>Use the same nickname on both sides for each TFSA. Omit names, account numbers, SINs and logins. Entries stay in this tab. Reloading clears them.</p>
+        <div class="two">
+          <label>Include transactions through <input type="date" id="through" autocomplete="off" required></label>
+          <label>CRA summary checked on <input type="date" id="checked" autocomplete="off"></label>
+        </div>
+        <p class="hint">Starts January 1. If you leave the cutoff unchanged, the first entry or file sets the year. Use December 31 for a full year. You can leave the CRA check date blank.</p>
+        <form id="editor" autocomplete="off">
+          <h3 id="editor-label">Add an entry</h3>
+          <div class="entry">
+            <label>Source<select id="side"><option value="statement">Statement</option><option value="cra">CRA summary</option></select></label>
+            <label>Transaction date<input type="date" id="date" required></label>
+            <label>Account nickname<input type="text" id="account" spellcheck="false" maxlength="40" placeholder="e.g. Coast"></label>
+            <label>Type<select id="type"><option value="contribution">Contribution</option><option value="withdrawal">Withdrawal</option><option value="transfer">Direct transfer</option></select></label>
+            <label>Amount (CAD)<input type="text" id="amount" inputmode="decimal" required placeholder="500.00"></label>
+          </div>
+          <p class="hint">Leave an unknown nickname blank for review. Enter positive amounts. Use “Direct transfer” only for a qualifying transfer arranged by the issuers.</p>
+          <div class="tools"><button type="submit" id="save">Add entry</button><button id="cancel" type="button" class="outline" hidden>Cancel edit</button></div>
+          <p id="edit-error" class="error" role="alert"></p>
+        </form>
+        <details id="bulk">
+          <summary>Import CSV or paste rows</summary>
+          <p>Use the columns shown below. Prepare a separate file with only these fields. Leave full bank statements out. Use YYYY-MM-DD dates and amounts without currency symbols or commas.</p>
+          <code>side,date,account,type,amount<br>statement,2025-02-03,Coast,contribution,500.00<br>cra,2025-02-03,Coast,contribution,500.00</code>
+          <p>Use “statement” or “cra” with “contribution”, “withdrawal” or “transfer”. The first column is optional for one source. The header is required.</p>
+          <button id="template" class="outline" type="button">Download blank CSV</button>
+          <label>If the side column is absent<select id="default"><option value="statement">Statement</option><option value="cra">CRA summary</option></select></label>
+          <label>Read a CSV on this device<input id="file" type="file" accept=".csv,text/csv"></label>
+          <label>Review or paste rows<textarea id="paste" rows="5" spellcheck="false" autocomplete="off"></textarea></label>
+          <p class="hint" id="capacity"></p>
+          <button id="import" type="button">Append rows</button>
+          <p role="alert" class="error" id="import-error"></p>
+        </details>
+        <p id="feedback" role="status"></p>
+      </section>
+
+      <div id="findings">
+        <div id="verdict" aria-live="polite">
+          <span id="period"></span>
+          <h2 id="headline"></h2>
+          <p id="reason"></p>
+        </div>
+        <div class="matrix" id="matrix"></div>
+        <p id="tally"></p>
+        <p id="timing"></p>
+        <div class="tools no-print">
+          <a href="#entries" id="inspect">Review entries ↓</a>
+          <a href="#accounts" id="by-account">Compare accounts ↓</a>
+        </div>
+      </div>
+    </div>
+    <section id="entries" aria-labelledby="list-title" hidden>
+      <h2 id="list-title">Transaction details</h2>
+      <div class="tools no-print">
+        <label>Show<select id="filter">
+          <option value="all">All entries</option>
+          <option value="issues">Needs review</option>
+          <option value="matched">Matched</option>
+          <option value="transfer">Direct transfers</option>
+          <option value="outside">Outside period</option>
+        </select></label>
+        <label>Account<select id="choose"></select></label>
+        <label>Source<select id="origin"><option value="">Both sources</option><option value="statement">Statement</option><option value="cra">CRA summary</option></select></label>
+      </div>
+      <p id="visible-count" class="hint"></p>
+      <p id="review-note" class="warn" role="status"></p>
+      <div id="rows"></div>
+      <div class="tools no-print">
+        <button id="more" class="outline" type="button">Show more</button>
+        <button id="undo" class="outline" type="button" hidden>Undo deletion</button>
+        <button id="export" class="outline" type="button">Save all records CSV</button>
+        <button id="print" class="outline" type="button">Print comparison</button>
+      </div>
+      <p class="hint no-print">CSV includes every entry, including other years. Print shows all entries for this comparison regardless of filters. Both include your nicknames and amounts.</p>
+    </section>
+    <section id="accounts" aria-labelledby="accounts-title" hidden>
+      <h2 id="accounts-title">Where the difference comes from</h2>
+      <p>Statement minus CRA, in Canadian dollars. A positive amount means your statements show more. Equal totals can still hide different dates or accounts.</p>
+      <div id="issuers"></div>
+    </section>
+    <section id="handoff" aria-labelledby="totals-title" hidden>
+      <h2 id="totals-title">Bring one year into TFSA Room</h2>
+      <p id="eligible"></p>
+      <div id="review-year" hidden>
+        <label class="inline"><input type="checkbox" id="complete">I checked all my accounts, including repeat entries and direct transfers. These are my full-year totals.</label>
+        <div class="tools">
+          <button type="button" id="annual-download" disabled>Download one-year totals CSV</button>
+          <a href="../#annual-import" target="_blank" rel="noopener noreferrer">Open annual ledger in a new tab ↗</a>
+        </div>
+        <p class="hint">Choose the downloaded file in the annual ledger. It replaces one year after your confirmation. The file contains only the year, statement contributions and statement withdrawals.</p>
+      </div>
+      <p id="annual-error" class="error" role="alert"></p>
+    </section>
+
+    <section id="how" aria-labelledby="how-title">
+      <h2 id="how-title">How to check the difference</h2>
+      <div class="notes">
+        <div><h3>Use the transaction summary</h3><p>Compare your statements for every TFSA with the transaction summary in your CRA account. The contribution room figure alone cannot identify individual entries.</p>
+        <p>In the 2025 example, Coast and Grove each show a $500 deposit. The CRA summary only shows Coast. After the issuer’s correction, contributions agree at $1,000 and the $200 withdrawal stays separate.</p></div>
+        <div><h3>Allow for reporting time</h3><p>Issuers report annually by the end of February of the following year. CRA updates the prior year’s transactions in spring. Use your own records for current contributions. If a date or amount is wrong, ask your issuer to check and amend its report.</p></div>
+        <div><h3>Match each row once</h3><p>Nickname, date, type and cents must agree. We ignore letter case and extra spaces in nicknames. Check repeated rows against your statements before removing one. This comparison cannot change CRA records or confirm how much you can contribute.</p></div>
+        <div><h3>Keep transfers separate</h3><p>A qualifying direct transfer between your TFSAs is excluded from both totals. Moving money yourself involves a withdrawal and a new contribution. Eligible withdrawals restore room the following January 1. Review non-resident contributions, excess amounts and special distributions with the CRA.</p></div>
+      </div>
+      <p><strong>CRA sources</strong> · <a href="https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/tax-free-savings-account/contributing/calculate-room.html">Contribution room and issuer corrections</a> · <a href="https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/tax-free-savings-account/transfer.html">Direct transfers</a> · <a href="https://www.canada.ca/en/revenue-agency/services/forms-publications/forms/rc343.html">RC343 worksheet</a></p>
+      <p><strong>Keep checking</strong> · <a href="../tfsa-withdrawal-next-year/">Try a withdrawal across two years</a> · <a href="/bankfamily/">Look up an issuer in Bank Family</a></p>
+    </section>
+  </main>
+  <footer><a href="https://coolcode.ca/">CoolCode.ca</a> · <a href="{{SOURCE_URL}}">Code and instructions</a> · {{ISSUE_LINK}}</footer>
+</body>
+</html>

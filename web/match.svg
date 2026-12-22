@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 198">
+ <defs>
+  <pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1" fill="#91d8ba" opacity=".5"/></pattern>
+  <g id="slip">
+   <path d="M0 0h111v133l-8-5-8 5-8-5-8 5-8-5-8 5-8-5-8 5-8-5-8 5-8-5-8 5-8-5-7 5z" fill="#fff9e8"/>
+   <path stroke="#719684" stroke-width="5" d="M15 20h47m-47 38h27m35 0h18M15 80h27m35 0h18m-80 22h27m35 0h18"/>
+   <path stroke="#315947" stroke-dasharray="4 3" stroke-width="1.6" d="M15 37h80"/>
+  </g>
+  <linearGradient id="rim" x1="0" x2="1" y1="0" y2="1">
+   <stop stop-color="#fff3a4"/><stop offset=".7" stop-color="#f7a855"/><stop offset="1" stop-color="#ffda8f"/>
+  </linearGradient>
+ </defs>
+ <path d="M0 0h330v198H0z" fill="url(#dots)"/>
+ <g transform="translate(38 45) rotate(-12)">
+  <use href="#slip"/>
+  <path d="M15 80h27m35 0h18" stroke="#e87932" stroke-width="5"/>
+  <path d="M77 14l6 7 11-13" fill="none" stroke="#1b8057" stroke-width="4"/>
+ </g>
+ <g transform="translate(167 16) rotate(7)">
+  <use href="#slip"/>
+  <path d="M13 80h83" stroke="#dd7f41" stroke-width="2" stroke-dasharray="5 3"/>
+  <path d="M77 14l6 7 11-13" fill="none" stroke="#1b8057" stroke-width="4"/>
+ </g>
+ <path d="M141 85Q175 110 181 70M146 130Q164 139 185 122" fill="none" stroke="#8ee9c5" stroke-width="2.6" stroke-dasharray="4 3"/>
+ <g transform="translate(230 100) rotate(-8)">
+  <path d="M33 36l42 44" stroke="#0e312e" stroke-width="21" stroke-linecap="round"/>
+  <path d="M34 37l42 44" stroke="#f9bb75" stroke-width="16" stroke-linecap="round"/>
+  <path d="M43 43l33 33" stroke="#ffe6a6" stroke-width="4" stroke-linecap="round"/>
+  <circle r="51" fill="#0c3931"/><circle r="47" fill="url(#rim)"/><circle r="39" fill="#d7f7e9" stroke="#20493c" stroke-width="3"/>
+  <path d="M-31 0h62" stroke-dasharray="6 5" stroke="#cc6228" stroke-width="4"/>
+  <path d="M-28-14Q-19-29-7-29" stroke="#fff" fill="none" stroke-width="5" stroke-linecap="round"/>
+ </g>
+ <path d="M36 5q0 16 16 16-16 0-16 16 0-16-16-16 16 0 16-16M308 44q0 12 12 12-12 0-12 12 0-12-12-12 12 0 12-12" fill="#ffd384"/>
+</svg>

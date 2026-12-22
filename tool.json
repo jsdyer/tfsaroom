@@ -1,12 +1,18 @@
 {
   "id": "tfsaroom",
   "title": "TFSA Room",
-  "description": "Estimate Canadian TFSA contribution room and track your deposits and withdrawals privately.",
+  "description": "Estimate Canadian TFSA contribution room and compare your statements with CRA transactions to find missing deposits, withdrawals or repeated entries.",
   "category": "money",
   "tags": [
     "TFSA",
     "Canada",
-    "contribution room"
+    "contribution room",
+    "CRA transaction summary",
+    "TFSA reconciliation",
+    "missing contributions",
+    "TFSA withdrawal",
+    "direct transfers",
+    "CELI"
   ],
   "icon": "wallet",
   "url": "/tfsaroom/",
@@ -15,6 +21,6 @@
   "access": "browser",
   "data_info": {
     "mode": "local",
-    "detail": "CRA annual limits and your own figures are combined on this device."
+    "detail": "CRA annual limits and reporting guidance. Your statement and CRA entries stay in this tab."
   }
 }

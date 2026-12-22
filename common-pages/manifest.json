@@ -3,5 +3,10 @@
     "slug": "tfsa-withdrawal-next-year",
     "title": "When does a TFSA withdrawal add back contribution room?",
     "description": "Work through a $1,000 withdrawal in 2026 and see how it affects Canadian TFSA contribution room in 2027."
+  },
+  {
+    "slug": "reconcile",
+    "title": "Compare TFSA statements with CRA transactions",
+    "description": "Check TFSA contributions and withdrawals against your CRA transaction summary. Match records by account and date, flag repeats and review missing deposits privately."
   }
 ]

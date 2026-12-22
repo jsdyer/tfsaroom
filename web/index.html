@@ -16,6 +16,7 @@
     <div class="saving"><span>Canadian contributions · CAD</span><h1>TFSA Room</h1>
     <p class="intro">{{DESCRIPTION}}</p>
     {{COMMITMENTS}}
+    <a class="check-link" href="./reconcile/" target="_blank" rel="noopener noreferrer">Compare my statements with CRA records ↗</a>
     </div>
     <section aria-labelledby="setup-title">
       <form id="calculator">
@@ -47,6 +48,15 @@
           <select id="find"><option value="">Choose a year</option></select>
         </div>
         <p>Leave unused rows blank. Uncheck years you spent entirely as a non-resident. Use statement totals and omit qualifying direct transfers.</p>
+        <details id="annual-import">
+          <summary>Import one year of checked totals</summary>
+          <p>Use the one-year totals CSV from <a href="./reconcile/" target="_blank" rel="noopener noreferrer">Compare records ↗</a>. Review the figures here before replacing the two amounts in one visible year. The file is read in this tab.</p>
+          <label for="totals-file">One-year totals CSV</label>
+          <input id="totals-file" type="file" accept=".csv,text/csv">
+          <p id="preview" role="status"></p>
+          <button id="apply" type="button" hidden>Replace this year’s amounts</button>
+          <button id="discard-import" type="button" hidden>Cancel</button>
+        </details>
         <div class="table-scroll"><table>
           <thead><tr><th scope="col">Year</th><th scope="col">Resident during year</th><th scope="col">Contributed (CAD)</th><th scope="col">Withdrew (CAD)</th><th scope="col">Room after contributions</th></tr></thead>
           <tbody id="ledger"></tbody>
